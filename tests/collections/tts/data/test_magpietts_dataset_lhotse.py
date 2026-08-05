@@ -27,7 +27,6 @@ from omegaconf import OmegaConf
 from nemo.collections.tts.data.text_to_speech_dataset_lhotse import MagpieTTSLhotseDataset
 from nemo.collections.tts.data.text_to_speech_dataset_lhotse_multiturn import MagpieTTSLhotseMultiturnDataset
 
-
 pytestmark = pytest.mark.unit
 
 SAMPLE_RATE = 24000
@@ -97,7 +96,7 @@ def _single_turn_cutset():
             text="hello",
             language="en",
             speaker="| Language:en Dataset:Unit Speaker:spk |",
-            custom={"context_text": "speaker prompt", "normalized_text": "hello"},
+            custom={"context_text": "speaker prompt", "normalized_text": "hello normalized"},
         )
     ]
     cut.custom = {
@@ -197,7 +196,7 @@ class TestMagpieTTSLhotseDatasets:
 
         assert batch["dataset_names"] == ["Unit"]
         assert batch["languages"] == ["en"]
-        assert batch["raw_texts"] == ["hello"]
+        assert batch["raw_texts"] == ["hello normalized"]
         assert "audio" not in batch
         assert "context_audio" not in batch
         assert batch["audio_codes"].shape == (1, NUM_AUDIO_CODEBOOKS, 4)
@@ -209,6 +208,18 @@ class TestMagpieTTSLhotseDatasets:
         assert batch["context_text_tokens"].shape[0] == 1
         assert batch["context_text_tokens_lens"].item() > 0
         assert batch["has_text_context"].tolist() == [True]
+
+    def test_single_turn_dataset_can_select_original_text(self):
+        _seed_everything()
+        dataset = MagpieTTSLhotseDataset(**_dataset_kwargs(), load_normalized_percent=0.0)
+
+        batch = dataset[_single_turn_cutset()]
+
+        assert batch["raw_texts"] == ["hello"]
+
+    def test_normalized_text_probability_must_be_valid(self):
+        with pytest.raises(ValueError, match="must be between 0 and 1"):
+            MagpieTTSLhotseDataset(**_dataset_kwargs(), load_normalized_percent=1.1)
 
     def test_multiturn_dataset_uses_bpe_and_cached_codes(self):
         _seed_everything()
