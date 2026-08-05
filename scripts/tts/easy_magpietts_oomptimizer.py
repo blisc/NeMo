@@ -31,14 +31,13 @@ from pathlib import Path
 from typing import Any, Sequence
 
 import click
-from hydra import compose, initialize_config_dir
 import lightning.pytorch as pl
 import torch
 import torch.nn.functional as F
+from hydra import compose, initialize_config_dir
 from omegaconf import DictConfig, OmegaConf, open_dict
 
 from nemo.collections.tts.models import EasyMagpieTTSModel
-
 
 DEFAULT_CONFIG_PATH = Path("examples/tts/conf/magpietts/easy_magpietts_lhotse.yaml")
 
